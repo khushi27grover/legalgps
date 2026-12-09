@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LegalGPS</title>
+<style>
+:root{--bg:#f5f2ec;--card:#fff;--ink:#1c2333;--mut:#5b6476;--acc:#b8400b;--soft:#fdeee4;--line:#e2dbcf;--ok:#2d7a4d;--nav:#1e3a5f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151e;--card:#1a2030;--ink:#eef0f6;--mut:#a2adc3;--acc:#f4a064;--soft:#2a2320;--line:#2b3550;--ok:#6dc48f;--nav:#8db3e8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11151e;--card:#1a2030;--ink:#eef0f6;--mut:#a2adc3;--acc:#f4a064;--soft:#2a2320;--line:#2b3550;--ok:#6dc48f;--nav:#8db3e8;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:28px;letter-spacing:-.5px}h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin:6px 0 16px}
+.lang{display:flex;gap:6px}
+.lang button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:14px}
+.lang button.on{background:var(--nav);color:var(--bg);border-color:var(--nav)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.row{grid-template-columns:1fr}}
+.go{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mut);align-items:center}
+.chips button{border:1px dashed var(--mut);background:none;color:var(--ink);padding:5px 10px;border-radius:99px;cursor:pointer;font:inherit;font-size:13px}
+.here{display:inline-block;background:var(--soft);color:var(--acc);font-weight:700;padding:3px 10px;border-radius:99px;font-size:13px}
+h2{margin:8px 0 4px;font-size:22px}h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.pill{display:inline-block;margin:2px 6px 2px 0;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:13px}
+.cd{font-weight:700;color:var(--ok)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{position:relative;padding:6px 0 6px 38px;color:var(--mut)}
+.tl li:before{content:"";position:absolute;left:11px;top:0;bottom:0;border-left:2px dashed var(--line)}
+.tl li:first-child:before{top:50%}.tl li:last-child:before{bottom:50%}
+.tl li i{position:absolute;left:3px;top:9px;width:18px;height:18px;border-radius:50%;background:var(--card);border:2px solid var(--line);font-style:normal;font-size:11px;text-align:center;line-height:14px}
+.tl li.done{color:var(--ink)}.tl li.done i{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.tl li.now{color:var(--ink);font-weight:700}.tl li.now i{border-color:var(--acc);background:var(--acc);color:var(--bg)}
+.ck{display:flex;gap:10px;align-items:center;padding:6px 0}.ck input{width:20px;height:20px;accent-color:var(--ok)}
+.ln{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:14px}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:20px}
+.err{color:var(--acc);font-weight:600;margin-top:12px}
+</style></head><body><div class="w">
+<header><h1>Legal<span>GPS</span> 🧭</h1><div class="lang" id="lang"></div></header>
+<p class="sub" id="sub"></p>
+<div class="card">
+ <label id="l0">CNR</label><input id="cnr" placeholder="MHTH010012342025" autocomplete="off">
+ <label id="l1"></label><input id="st" autocomplete="off">
+ <div class="row"><div><label id="l2"></label><select id="pick"></select></div><div><label id="l3"></label><input type="date" id="dt"></div></div>
+ <button class="go" id="go"></button>
+ <div class="chips"><span id="dm"></span><button data-d="0">Adjourned for Evidence</button><button data-d="1">Issue of Summons</button><button data-d="2">Judgment Reserved</button></div>
+ <div class="err" id="err"></div>
+</div>
+<div id="out"></div>
+<p class="note" id="disc"></p>
+</div>
+<script>
+const L={en:{n:"English",v:"en-IN",sub:"Case status, explained. Know where you stand and what to do next.",l0:"CNR number (optional)",l1:"Status shown on eCourts",ph:"e.g. Adjourned for Evidence",l2:"Or pick the stage",l3:"Next hearing date",btn:"Explain my case",dm:"Try a demo:",here:"You are here",mean:"What this means",todo:"What to do next",att:["Your presence is usually required","Your presence may not be required — confirm with your lawyer"],docs:"Documents to carry",route:"Your case route",dur:"Rough time at this stage",listen:"🔊 Listen",no:"Couldn’t recognise that status. Please pick the stage from the list.",pk:"— choose —",disc:"Informational guide only, not legal advice. Prototype with demo data — no live eCourts connection yet.",d:n=>n<0?"The hearing date has passed":n==0?"The hearing is today":"Next hearing in "+n+" day"+(n>1?"s":"")},
+hi:{n:"हिन्दी",v:"hi-IN",sub:"केस की स्थिति, आसान भाषा में। जानें आप कहाँ हैं और आगे क्या करना है।",l0:"CNR नंबर (वैकल्पिक)",l1:"eCourts पर दिखने वाली स्थिति",ph:"जैसे: Adjourned for Evidence",l2:"या चरण चुनें",l3:"अगली सुनवाई की तारीख़",btn:"मेरा केस समझाएं",dm:"डेमो आज़माएं:",here:"आप यहाँ हैं",mean:"इसका मतलब",todo:"आगे क्या करें",att:["आपकी उपस्थिति आम तौर पर ज़रूरी है","उपस्थिति ज़रूरी न भी हो सकती है — वकील से पूछ लें"],docs:"साथ ले जाने के दस्तावेज़",route:"आपके केस का रास्ता",dur:"इस चरण में अनुमानित समय",listen:"🔊 सुनें",no:"यह स्थिति पहचान नहीं पाए। कृपया सूची से चरण चुनें।",pk:"— चुनें —",disc:"केवल जानकारी के लिए, कानूनी सलाह नहीं। डेमो डेटा वाला प्रोटोटाइप — eCourts से लाइव कनेक्शन अभी नहीं।",d:n=>n<0?"सुनवाई की तारीख़ निकल चुकी है":n==0?"आज सुनवाई है":"अगली सुनवाई "+n+" दिन में"},
+mr:{n:"मराठी",v:"mr-IN",sub:"केसची स्थिती, सोप्या भाषेत. तुम्ही कुठे आहात आणि पुढे काय करायचे ते जाणून घ्या.",l0:"CNR क्रमांक (ऐच्छिक)",l1:"eCourts वर दिसणारी स्थिती",ph:"उदा. Adjourned for Evidence",l2:"किंवा टप्पा निवडा",l3:"पुढील सुनावणीची तारीख",btn:"माझे प्रकरण समजावा",dm:"डेमो वापरून पहा:",here:"तुम्ही येथे आहात",mean:"याचा अर्थ",todo:"पुढे काय करावे",att:["तुमची उपस्थिती सहसा आवश्यक असते","उपस्थिती आवश्यक नसू शकते — वकिलांना विचारा"],docs:"सोबत न्यायची कागदपत्रे",route:"तुमच्या केसचा मार्ग",dur:"या टप्प्यासाठी अंदाजे वेळ",listen:"🔊 ऐका",no:"ही स्थिती ओळखता आली नाही. कृपया यादीतून टप्पा निवडा.",pk:"— निवडा —",disc:"केवळ माहितीसाठी, कायदेशीर सल्ला नाही. डेमो डेटा असलेला प्रोटोटाइप — eCourts शी थेट जोडणी अजून नाही.",d:n=>n<0?"सुनावणीची तारीख निघून गेली आहे":n==0?"आज सुनावणी आहे":"पुढील सुनावणी "+n+" दिवसांत"}};
+const S=[
+{re:/filing|registration|admission|fresh|registered/i,att:1,dur:"1–4 wks",docs:["Plaint copy","Court fee receipt","ID and address proof"],
+ en:["Filing and registration","Your case has been filed and registered by the court.","Keep copies of everything filed and note your case number (CNR)."],
+ hi:["फाइलिंग और पंजीकरण","आपका मामला अदालत में दर्ज और पंजीकृत हो गया है।","दाखिल कागज़ात की प्रतियां रखें और अपना केस नंबर (CNR) नोट करें।"],
+ mr:["दाखल आणि नोंदणी","तुमचे प्रकरण न्यायालयात दाखल होऊन नोंदवले गेले आहे.","दाखल कागदपत्रांच्या प्रती ठेवा आणि केस क्रमांक (CNR) नोंदवून ठेवा."]},
+{re:/summons|notice|service/i,att:0,dur:"1–3 mo",docs:["Summons copy","Proof of the other party’s address","ID proof"],
+ en:["Summons issued","The court is notifying the other side to appear.","Check that the other party’s address is correct and be ready on the date."],
+ hi:["समन जारी","अदालत दूसरे पक्ष को पेश होने की सूचना भेज रही है।","दूसरे पक्ष का पता सही है, यह जांचें और तारीख़ पर तैयार रहें।"],
+ mr:["समन्स जारी","न्यायालय समोरच्या पक्षाला हजर राहण्याची नोटीस पाठवत आहे.","समोरच्या पक्षाचा पत्ता बरोबर असल्याची खात्री करा आणि तारखेला तयार रहा."]},
+{re:/written statement|reply|appearance|\bw\.?s\b/i,att:1,dur:"1–3 mo",docs:["Copy of their written statement","Your rebuttal notes","Supporting documents"],
+ en:["Written statement","The other side files its reply to your claims.","Read the reply with your lawyer and prepare your response."],
+ hi:["लिखित कथन","दूसरा पक्ष आपके दावे का जवाब दाखिल करता है।","वकील के साथ जवाब पढ़ें और अपना उत्तर तैयार करें।"],
+ mr:["लेखी निवेदन","समोरचा पक्ष तुमच्या दाव्याला उत्तर दाखल करतो.","वकिलासोबत उत्तर वाचा आणि तुमचे म्हणणे तयार करा."]},
+{re:/evidence|witness|issues|cross|affidavit/i,att:0,dur:"6–24 mo",docs:["Original documents","Witness names and contacts","ID proof"],
+ en:["Evidence","Both sides prove their case through documents and witnesses.","Attend on the date and bring original documents and your witnesses."],
+ hi:["साक्ष्य","दोनों पक्ष दस्तावेज़ों और गवाहों से अपना पक्ष साबित करते हैं।","तारीख़ पर हाज़िर हों; मूल दस्तावेज़ और गवाह साथ लाएं।"],
+ mr:["पुरावा","दोन्ही पक्ष कागदपत्रे आणि साक्षीदारांद्वारे आपली बाजू सिद्ध करतात.","तारखेला हजर रहा; मूळ कागदपत्रे आणि साक्षीदार सोबत आणा."]},
+{re:/argument/i,att:1,dur:"3–12 mo",docs:["Case file and notes","Copies of key evidence"],
+ en:["Final arguments","The lawyers sum up their cases before the judge.","Usually your lawyer argues. Attend if asked and keep your papers handy."],
+ hi:["अंतिम बहस","वकील जज के सामने अपने-अपने पक्ष का सार रखते हैं।","आम तौर पर वकील बहस करते हैं; बुलाए जाने पर हाज़िर हों और कागज़ात पास रखें।"],
+ mr:["अंतिम युक्तिवाद","वकील न्यायाधीशांसमोर आपापल्या बाजूचा सारांश मांडतात.","सहसा वकील युक्तिवाद करतात; बोलावल्यास हजर रहा आणि कागदपत्रे जवळ ठेवा."]},
+{re:/judg(e)?ment|order|reserved|decree|decided/i,att:1,dur:"1–3 mo",docs:["Request for certified judgment copy","ID proof"],
+ en:["Judgment","The judge decides the case. The order may be reserved for a later date.","Ask your lawyer or the court for a certified copy of the judgment."],
+ hi:["फ़ैसला","जज मामले का निर्णय देते हैं; आदेश बाद की तारीख़ के लिए सुरक्षित भी रखा जा सकता है।","वकील या अदालत से फ़ैसले की प्रमाणित प्रति लें।"],
+ mr:["निकाल","न्यायाधीश प्रकरणावर निर्णय देतात; आदेश नंतरच्या तारखेसाठी राखून ठेवला जाऊ शकतो.","वकिलांकडून किंवा न्यायालयातून निकालाची प्रमाणित प्रत घ्या."]},
+{re:/execution|appeal|disposed/i,att:1,dur:"varies",docs:["Certified decree copy","Note of appeal time limits"],
+ en:["Execution or appeal","The order is enforced, or a higher court is approached.","Talk to your lawyer: enforce the order or appeal within the time limit."],
+ hi:["निष्पादन / अपील","आदेश लागू कराया जाता है या ऊपरी अदालत में अपील की जाती है।","वकील से बात करें: आदेश लागू कराएं या समय-सीमा में अपील करें।"],
+ mr:["अंमलबजावणी / अपील","आदेशाची अंमलबजावणी केली जाते किंवा वरच्या न्यायालयात अपील केले जाते.","वकिलांशी बोला: आदेश लागू करा किंवा मुदतीत अपील करा."]}];
+const MATCH=[6,5,4,3,2,1,0]; // check later stages first
+const DEMO=[{c:"MHTH010012342025",s:"Adjourned for Evidence",o:9},{c:"MHTH010067892024",s:"Issue of Summons",o:14},{c:"MHTH010034562023",s:"Judgment Reserved",o:5}];
+const $=id=>document.getElementById(id);
+let lang="en",cur=null;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function iso(o){const d=new Date();d.setDate(d.getDate()+o);return d.toISOString().slice(0,10)}
+function classify(t){t=t||"";for(const i of MATCH){if(S[i].re.test(t))return i}return -1}
+function ui(){const t=L[lang];$("sub").textContent=t.sub;$("l0").textContent=t.l0;$("l1").textContent=t.l1;$("st").placeholder=t.ph;$("l2").textContent=t.l2;$("l3").textContent=t.l3;$("go").textContent=t.btn;$("dm").textContent=t.dm;$("disc").textContent=t.disc;document.documentElement.lang=lang;
+ const sel=$("pick"),v=sel.value;sel.innerHTML='<option value="">'+t.pk+'</option>'+S.map((s,i)=>'<option value="'+i+'">'+(i+1)+". "+esc(s[lang][0])+"</option>").join("");sel.value=v;
+ document.querySelectorAll("#lang button").forEach(b=>b.classList.toggle("on",b.dataset.k===lang))}
+function ck(i,j){try{return localStorage.getItem("lgps:"+i+":"+j)==="1"}catch(e){return false}}
+function setck(i,j,v){try{localStorage.setItem("lgps:"+i+":"+j,v?"1":"0")}catch(e){}}
+function render(){if(cur===null){$("out").innerHTML="";return}
+ const t=L[lang],s=S[cur],x=s[lang];let days="";const dv=$("dt").value;
+ if(dv){const n=Math.round((new Date(dv+"T00:00:00")-new Date(new Date().toDateString()))/864e5);days='<p class="cd">📅 '+t.d(n)+"</p>"}
+ const tl=S.map((q,i)=>'<li class="'+(i<cur?"done":i==cur?"now":"")+'"><i>'+(i<cur?"✓":i==cur?"📍":"")+"</i>"+esc(q[lang][0])+(i==cur?' <span class="here">'+t.here+"</span>":"")+"</li>").join("");
+ const docs=s.docs.map((d,j)=>'<label class="ck"><input type="checkbox" data-j="'+j+'"'+(ck(cur,j)?" checked":"")+"> "+esc(d)+"</label>").join("");
+ $("out").innerHTML='<div class="card"><span class="here">📍 '+t.here+"</span><h2>"+esc(x[0])+"</h2>"+days+"<h3>"+t.mean+"</h3><p>"+esc(x[1])+"</p><h3>"+t.todo+"</h3><p>"+esc(x[2])+'</p><p><span class="pill">'+t.att[s.att]+'</span><span class="pill">⏱ '+t.dur+": "+s.dur+'</span></p><button class="ln" id="ls">'+t.listen+'</button></div><div class="card"><h3>'+t.route+'</h3><ol class="tl">'+tl+'</ol></div><div class="card"><h3>'+t.docs+"</h3>"+docs+"</div>";
+ document.querySelectorAll("#out .ck input").forEach(c=>c.onchange=()=>setck(cur,c.dataset.j,c.checked));
+ $("ls").onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x[0]+". "+x[1]+" "+x[2]);u.lang=t.v;speechSynthesis.speak(u)}catch(e){}}}
+function explain(){$("err").textContent="";const c=$("cnr").value.trim().toUpperCase();const d=DEMO.find(z=>z.c===c);
+ if(d){$("st").value=d.s;if(!$("dt").value)$("dt").value=iso(d.o)}
+ let i=$("pick").value!==""?+$("pick").value:classify($("st").value);
+ if(i<0){cur=null;$("err").textContent=L[lang].no;render();return}
+ $("pick").value=String(i);cur=i;render();$("out").scrollIntoView({behavior:"smooth",block:"start"})}
+$("lang").innerHTML=Object.keys(L).map(k=>'<button data-k="'+k+'">'+L[k].n+"</button>").join("");
+$("lang").onclick=e=>{const k=e.target.dataset.k;if(k){lang=k;ui();render()}};
+document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{const d=DEMO[+b.dataset.d];$("cnr").value=d.c;$("st").value=d.s;$("pick").value="";$("dt").value=iso(d.o);explain()});
+$("st").oninput=()=>{$("pick").value=""};
+$("go").onclick=explain;ui();
+</script></body></html>
